@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aplikasi Kasir Sederhana</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111b2f;
+      --muted:#8aa0c2;
+      --text:#e8f0ff;
+      --primary:#4f8cff;
+      --primary2:#2d6cff;
+      --danger:#ff4d6d;
+      --ok:#2dd4bf;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 14px 35px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(79,140,255,.25), transparent 60%),
+                  radial-gradient(900px 500px at 80% 10%, rgba(45,212,191,.18), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    .wrap{max-width:1100px; margin:0 auto; padding:22px;}
+
+    header{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+      margin-bottom:16px;
+    }
+
+    .title{
+      display:flex; flex-direction:column; gap:6px;
+    }
+
+    .title h1{margin:0; font-size:20px; letter-spacing:.2px;}
+    .title p{margin:0; color:var(--muted); font-size:13px;}
+
+    .pill{
+      padding:10px 12px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      border-radius:999px;
+      color:var(--muted);
+      font-size:13px;
+      white-space:nowrap;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+    }
+
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr;}
+    }
+
+    .card{
+      background:rgba(17,27,47,.75);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .card .hd{
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+
+    .card .hd h2{margin:0; font-size:15px;}
+
+    .card .bd{padding:14px;}
+
+    .product-list{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+    }
+
+    @media (max-width: 520px){
+      .product-list{grid-template-columns:1fr;}
+    }
+
+    .product{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      border-radius:14px;
+      padding:12px;
+      display:flex; flex-direction:column; gap:8px;
+      min-height:110px;
+    }
+
+    .product .name{font-weight:650; font-size:14px;}
+    .product .price{color:var(--muted); font-size:13px;}
+
+    .row{display:flex; gap:10px; align-items:center;}
+
+    label{font-size:12px; color:var(--muted)}
+
+    input[type="number"], input[type="text"], input[type="tel"], input[type="search"]{
+      width:100%;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.20);
+      color: var(--text);
+      outline:none;
+    }
+
+    input[type="number"]:focus, input[type="text"]:focus, input[type="tel"]:focus, input[type="search"]:focus{
+      border-color: rgba(79,140,255,.7);
+      box-shadow: 0 0 0 3px rgba(79,140,255,.15);
+    }
+
+    .btn{
+      appearance:none;
+      border:none;
+      border-radius:12px;
+      padding:10px 12px;
+      cursor:pointer;
+      font-weight:650;
+      color:#071223;
+      background: linear-gradient(180deg, var(--primary), var(--primary2));
+      box-shadow: 0 10px 20px rgba(45,108,255,.28);
+      transition: transform .06s ease, filter .2s ease;
+      white-space:nowrap;
+    }
+    .btn:hover{filter:brightness(1.03)}
+    .btn:active{transform: translateY(1px)}
+
+    .btn.secondary{
+      color:var(--text);
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      box-shadow:none;
+    }
+
+    .btn.danger{
+      color:#fff;
+      background: linear-gradient(180deg, #ff5a7c, var(--danger));
+      box-shadow: 0 10px 20px rgba(255,77,109,.25);
+    }
+
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .kpi .box{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      border-radius:14px;
+      padding:12px;
+    }
+
+    .kpi .box .label{color:var(--muted); font-size:12px; margin-bottom:6px}
+    .kpi .box .value{font-weight:800; font-size:18px}
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.02);
+    }
+
+    th, td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--border);
+      font-size:13px;
+      text-align:left;
+    }
+
+    th{color:var(--muted); font-weight:700; background: rgba(255,255,255,.03)}
+    tr:last-child td{border-bottom:none}
+
+    .right{text-align:right}
+
+    .small{font-size:12px; color:var(--muted)}
+
+    .summary{
+      display:flex; flex-direction:column; gap:12px;
+    }
+
+    .field{
+      display:flex; flex-direction:column; gap:8px;
+    }
+
+    .actions{
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 18px;
+      background: rgba(0,0,0,.65);
+      border:1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      max-width: 92vw;
+      z-index: 50;
+      font-size: 13px;
+    }
+    .toast.show{opacity:1; pointer-events:auto; transform: translateX(-50%) translateY(-2px)}
+    .toast strong{color: var(--ok)}
+
+    .empty{
+      padding:14px;
+      border:1px dashed rgba(255,255,255,.18);
+      border-radius:14px;
+      color:var(--muted);
+      text-align:center;
+      background: rgba(255,255,255,.02);
+    }
+
+    /* ===== Struk (untuk print) ===== */
+    .receipt-wrap{display:none;}
+    @media print{
+      body{background:#fff !important;}
+      .wrap{display:none !important;}
+      .toast{display:none !important;}
+      .receipt-wrap{display:block !important; padding:0;}
+
+      @page{margin:8mm;}
+      .receipt{
+        background:#fff;
+        color:#000;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size:12px;
+        width:100%;
+        max-width:320px;
+        margin:0 auto;
+        line-height:1.35;
+        white-space:pre-wrap;
+        word-break:break-word;
+      }
+      .receipt .title{
+        font-weight:800;
+        text-align:center;
+        margin-bottom:6px;
+        letter-spacing:.3px;
+      }
+      .receipt .hr{border-top:1px dashed #000; margin:6px 0;}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Kasir Sederhana</h1>
+        <p>Pilih produk, tentukan jumlah, lalu tambahkan ke keranjang dan bayar.</p>
+      </div>
+      <div class="pill" id="clock">—</div>
+    </header>
+
+    <div class="grid">
+      <!-- Produk -->
+      <section class="card" aria-label="Daftar produk">
+        <div class="hd">
+          <h2>Produk</h2>
+          <button class="btn secondary" id="btnReset" type="button" title="Kosongkan keranjang">Reset Keranjang</button>
+        </div>
+        <div class="bd">
+          <div class="product-list" id="productList"></div>
+        </div>
+      </section>
+
+      <!-- Keranjang -->
+      <section class="card" aria-label="Keranjang dan pembayaran">
+        <div class="hd">
+          <h2 style="display:flex; align-items:center; gap:10px;">
+            <span aria-hidden="true" style="font-size:18px;">🧺</span>
+            Keranjang & Bayar
+          </h2>
+          <span class="small" id="itemCount">0 item</span>
+        </div>
+        <div class="bd">
+          <div class="summary">
+            <div>
+              <table aria-label="Daftar item dalam keranjang">
+                <thead>
+                  <tr>
+                    <th>Produk</th>
+                    <th class="right">Qty</th>
+                    <th class="right">Subtotal</th>
+                    <th class="right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="cartBody">
+                </tbody>
+              </table>
+              <div class="empty" id="cartEmpty" style="display:none;">Keranjang masih kosong.</div>
+            </div>
+
+            <div class="kpi">
+              <div class="box">
+                <div class="label">Total</div>
+                <div class="value" id="grandTotal">Rp 0</div>
+              </div>
+              <div class="box">
+                <div class="label">Diskon (opsional)</div>
+                <div class="value" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                  <span id="discountLabel">Rp 0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="inputDiscount">Diskon Rp (contoh: 5000)</label>
+              <input id="inputDiscount" type="number" inputmode="numeric" min="0" step="1000" value="0" />
+            </div>
+
+            <div class="field">
+              <label for="inputCash">Uang Bayar</label>
+              <input id="inputCash" type="number" inputmode="numeric" min="0" step="1000" placeholder="Masukkan uang" value="0" />
+            </div>
+
+            <div class="kpi" style="margin-top:0;">
+              <div class="box">
+                <div class="label">Kembalian</div>
+                <div class="value" id="change">Rp 0</div>
+              </div>
+              <div class="box">
+                <div class="label">Status</div>
+                <div class="value" style="font-size:14px; font-weight:800;" id="payStatus">—</div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn" id="btnAdd" type="button">Bayar</button>
+              <button class="btn secondary" id="btnPrint" type="button">Lihat Struk</button>
+              <button class="btn secondary" id="btnPrintReal" type="button">Print Struk</button>
+              <button class="btn danger" id="btnClearPay" type="button">Bersihkan Pembayaran</button>
+            </div>
+
+            <div class="small" id="note">Tip: tekan Enter di input jumlah untuk menambah item.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><strong>OK</strong><span id="toastMsg" style="margin-left:8px"></span></div>
+
+  <script>
+    // ===== Data Produk =====
+    const products = [
+    { id: 'p1', name: 'Matcha Mangga', price: 35000 },
+    { id: 'p2', name: 'Caramel Popcorn Latte', price: 24000 },
+    { id: 'p3', name: 'Egg Drop Sandwich', price: 37000 },
+    { id: 'p4', name: 'Mie Ayam', price: 20000 },
+    { id: 'p5', name: 'Sate Ayam', price: 30000 },
+    { id: 'p6', name: 'Matcha Latte', price: 18000 },
+    { id: 'p6', name: 'Cinnamon Roll', price: 20000 },
+    { id: 'p4', name: 'Roti Bakar', price: 20000 },
+    { id: 'p5', name: 'Beef Teriyaki Bowl', price: 30000 },
+    { id: 'p4', name: 'French Fries', price: 20000 },
+    ];
+
+    // Keranjang: Map id -> {product, qty}
+    const cart = new Map();
+
+    // ===== Util =====
+    const rupiah = (n) => {
+      const val = Number(n || 0);
+      return 'Rp ' + val.toLocaleString('id-ID');
+    };
+
+    const clampInt = (n, min=0) => {
+      const v = Number(n);
+      if (!Number.isFinite(v)) return min;
+      return Math.max(min, Math.trunc(v));
+    };
+
+    const formatStatus = (needed, cash) => {
+      if (needed <= 0) return '—';
+      if (cash < needed) return 'Uang kurang';
+      if (cash === needed) return 'Pas';
+      return 'Lunas';
+    };
+
+    const toast = (msg) => {
+      const el = document.getElementById('toast');
+      const tmsg = document.getElementById('toastMsg');
+      tmsg.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1600);
+    };
+
+    // ===== DOM =====
+    const productList = document.getElementById('productList');
+    const cartBody = document.getElementById('cartBody');
+    const cartEmpty = document.getElementById('cartEmpty');
+    const itemCount = document.getElementById('itemCount');
+    const grandTotal = document.getElementById('grandTotal');
+
+    const inputDiscount = document.getElementById('inputDiscount');
+    const discountLabel = document.getElementById('discountLabel');
+
+    const inputCash = document.getElementById('inputCash');
+    const changeEl = document.getElementById('change');
+    const payStatus = document.getElementById('payStatus');
+
+    const btnAdd = document.getElementById('btnAdd');
+    const btnReset = document.getElementById('btnReset');
+    const btnPrint = document.getElementById('btnPrint');
+    const btnPrintReal = document.getElementById('btnPrintReal');
+    const btnClearPay = document.getElementById('btnClearPay');
+
+    // Clock
+    const clock = document.getElementById('clock');
+    const updateClock = () => {
+      const d = new Date();
+      clock.textContent = d.toLocaleString('id-ID', { weekday:'short', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+    };
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ===== Render Produk =====
+    const renderProducts = () => {
+      productList.innerHTML = '';
+      products.forEach((p) => {
+        const card = document.createElement('div');
+        card.className = 'product';
+
+        card.innerHTML = `
+          <div class="name">${p.name}</div>
+          <div class="price">Harga: ${rupiah(p.price)}</div>
+          <div class="row" style="margin-top:auto;">
+            <div style="flex:1;">
+              <label for="qty_${p.id}">Qty</label>
+              <input id="qty_${p.id}" type="number" min="1" step="1" value="1" />
+            </div>
+          </div>
+          <div class="row" style="justify-content:space-between;">
+            <button class="btn" type="button" data-add="${p.id}">Tambah</button>
+            <button class="btn secondary" type="button" data-add1="${p.id}" title="Tambah 1 item">+1</button>
+          </div>
+        `;
+
+        card.querySelector('[data-add]').addEventListener('click', () => {
+          const qty = clampInt(document.getElementById(`qty_${p.id}`).value, 1);
+          addToCart(p.id, qty);
+        });
+
+        card.querySelector('[data-add1]').addEventListener('click', () => {
+          addToCart(p.id, 1);
+        });
+
+        const qtyInput = card.querySelector(`#qty_${p.id}`);
+        qtyInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            const qty = clampInt(qtyInput.value, 1);
+            addToCart(p.id, qty);
+          }
+        });
+
+        productList.appendChild(card);
+      });
+    };
+
+    // ===== Keranjang Logic =====
+    const addToCart = (productId, qty) => {
+      const p = products.find(x => x.id === productId);
+      if (!p) return;
+
+      const existing = cart.get(productId);
+      const newQty = (existing ? existing.qty : 0) + qty;
+      cart.set(productId, { product: p, qty: newQty });
+      renderCart();
+      toast(`${p.name} +${qty}`);
+    };
+
+    const removeFromCart = (productId) => {
+      cart.delete(productId);
+      renderCart();
+      recalcPayment();
+    };
+
+    const decrementItem = (productId) => {
+      const existing = cart.get(productId);
+      if (!existing) return;
+      existing.qty -= 1;
+      if (existing.qty <= 0) cart.delete(productId);
+      else cart.set(productId, existing);
+      renderCart();
+      recalcPayment();
+    };
+
+    const getCartTotals = () => {
+      let sum = 0;
+      for (const [, item] of cart) {
+        sum += item.product.price * item.qty;
+      }
+      return sum;
+    };
+
+    const getDiscount = () => clampInt(inputDiscount.value, 0);
+    const getCash = () => clampInt(inputCash.value, 0);
+
+    const recalcPayment = () => {
+      const total = getCartTotals();
+      const discount = Math.min(getDiscount(), total);
+      const payable = Math.max(0, total - discount);
+      const cash = getCash();
+      const change = cash - payable;
+
+      discountLabel.textContent = rupiah(discount);
+      grandTotal.textContent = rupiah(payable);
+
+      changeEl.textContent = rupiah(Math.max(0, change));
+      payStatus.textContent = formatStatus(payable, cash);
+
+      // Visual cue if cash less
+      changeEl.style.color = change < 0 ? '#ffd166' : '#2dd4bf';
+    };
+
+    const renderCart = () => {
+      cartBody.innerHTML = '';
+
+      const totalItems = [...cart.values()].reduce((acc, it) => acc + it.qty, 0);
+      itemCount.textContent = `${totalItems} item`;
+
+      if (cart.size === 0) {
+        cartEmpty.style.display = 'block';
+      } else {
+        cartEmpty.style.display = 'none';
+      }
+
+      for (const [productId, item] of cart.entries()) {
+        const tr = document.createElement('tr');
+        const subtotal = item.product.price * item.qty;
+
+        tr.innerHTML = `
+          <td>
+            <div style="font-weight:750">${item.product.name}</div>
+            <div class="small">${rupiah(item.product.price)} / item</div>
+          </td>
+          <td class="right">${item.qty}</td>
+          <td class="right">${rupiah(subtotal)}</td>
+          <td class="right">
+            <div class="row" style="justify-content:flex-end;">
+              <button class="btn secondary" type="button" data-dec="${productId}" style="padding:8px 10px;">-1</button>
+              <button class="btn danger" type="button" data-del="${productId}" style="padding:8px 10px;">Hapus</button>
+            </div>
+          </td>
+        `;
+
+        tr.querySelector(`[data-dec="${productId}"]`).addEventListener('click', () => decrementItem(productId));
+        tr.querySelector(`[data-del="${productId}"]`).addEventListener('click', () => removeFromCart(productId));
+
+        cartBody.appendChild(tr);
+      }
+
+      recalcPayment();
+    };
+
+    // ===== Bayar / Struk =====
+    const doPay = () => {
+      const total = getCartTotals();
+      const discount = Math.min(getDiscount(), total);
+      const payable = Math.max(0, total - discount);
+      const cash = getCash();
+
+      if (cart.size === 0) {
+        toast('Keranjang kosong');
+        return;
+      }
+      if (cash < payable) {
+        toast('Uang kurang');
+        return;
+      }
+
+      const change = cash - payable;
+      toast(`Berhasil! Kembalian ${rupiah(change)}`);
+
+      // Buat struk otomatis dan tampilkan
+      renderReceipt({ total, discount, payable, cash, change, items: [...cart.values()].map(it => ({ name: it.product.name, qty: it.qty, price: it.product.price })) });
+
+      // Kosongkan keranjang, reset pembayaran
+      cart.clear();
+      inputCash.value = 0;
+      inputDiscount.value = 0;
+      renderCart();
+      payStatus.textContent = '—';
+      changeEl.textContent = 'Rp 0';
+      changeEl.style.color = '#2dd4bf';
+    };
+
+    const renderReceipt = ({ total, discount, payable, cash, change, items }) => {
+      const receipt = `
+================ STRUK ================\n
+Tanggal/Jam: ${new Date().toLocaleString('id-ID')}\n\n` +
+      items.map((it) => `• ${it.name}  x${it.qty}  = ${rupiah(it.qty * it.price)}`).join('\n') +
+      `\n\nTotal: ${rupiah(total)}\nDiskon: -${rupiah(discount)}\nBayar: ${rupiah(payable)}\nUang diterima: ${rupiah(cash)}\nKembalian: ${rupiah(change)}\n\nTerima kasih!\n`;
+
+      // tampilkan dalam prompt (agar semua file tetap 1)
+      alert(receipt);
+    };
+
+    const receiptTextFromPayload = ({ total, discount, payable, cash, change, items }) => {
+      return `
+================ STRUK ================\n
+Tanggal/Jam: ${new Date().toLocaleString('id-ID')}\n\n` +
+      items.map((it) => `• ${it.name}  x${it.qty}  = ${rupiah(it.qty * it.price)}`).join('\n') +
+      `\n\nTotal: ${rupiah(total)}\nDiskon: -${rupiah(discount)}\nBayar: ${rupiah(payable)}\nUang diterima: ${rupiah(cash)}\nKembalian: ${rupiah(change)}\n\nTerima kasih!\n`;
+    };
+
+    const setReceiptForPrint = ({ total, discount, payable, cash, change, items }) => {
+      const receiptText = receiptTextFromPayload({ total, discount, payable, cash, change, items });
+
+      let wrap = document.querySelector('.receipt-wrap');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'receipt-wrap';
+        wrap.innerHTML = `
+          <div class="receipt">
+            <div class="title">TOKO KASIR</div>
+            <div class="hr"></div>
+            <div id="receiptText"></div>
+          </div>
+        `;
+        document.body.appendChild(wrap);
+      }
+
+      const el = document.getElementById('receiptText');
+      if (el) el.textContent = receiptText;
+      return receiptText;
+    };
+
+    const doPrintReceipt = () => {
+      // Simpan struk sebagai foto (PNG) ke perangkat.
+      // Catatan: tanpa library pihak ketiga, kita render struk ke canvas menggunakan SVG.
+      if (cart.size === 0) {
+        toast('Keranjang kosong');
+        return;
+      }
+
+      const total = getCartTotals();
+      const discount = Math.min(getDiscount(), total);
+      const payable = Math.max(0, total - discount);
+      const cash = getCash();
+      const change = cash - payable;
+
+      const receiptText = setReceiptForPrint({
+        total,
+        discount,
+        payable,
+        cash,
+        change: Math.max(0, change),
+        items: [...cart.values()].map(it => ({ name: it.product.name, qty: it.qty, price: it.product.price }))
+      });
+
+      // Buat canvas dari SVG teks monospasi.
+      // Ukuran mengikuti lebar maksimal 320px (sesuai CSS print).
+      const W = 320;
+      const fontSize = 14;
+      const lineHeight = 1.35;
+
+      const lines = receiptText.replace(/\r/g,'').split('\n');
+      const H = Math.max(80, Math.ceil(lines.length * fontSize * lineHeight + 20));
+
+      const esc = (s) => String(s)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'<')
+        .replace(/>/g,'>')
+        .replace(/"/g,'"');
+
+      const svg = `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">\n` +
+      `  <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>\n` +
+      `  <text x="12" y="22" fill="#000000" font-family="monospace" font-size="${fontSize}">` +
+      lines.map((line, i) => {
+        // Pakai <tspan> per baris supaya rapi saat wrap normal
+        const dy = i === 0 ? 0 : fontSize * lineHeight;
+        return `<tspan x="12" dy="${dy}">${esc(line)}</tspan>`;
+      }).join('') +
+      `  </text>\n` +
+      `</svg>`;
+
+      const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = () => {
+        try{
+          const canvas = document.createElement('canvas');
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0,0,W,H);
+          ctx.drawImage(img, 0, 0);
+
+          const a = document.createElement('a');
+          const dt = new Date();
+          const pad = (n) => String(n).padStart(2,'0');
+          const filename = `struk_${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}_${pad(dt.getHours())}${pad(dt.getMinutes())}${pad(dt.getSeconds())}.png`;
+          a.href = canvas.toDataURL('image/png');
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          toast('Struk tersimpan sebagai foto PNG');
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        toast('Gagal menyimpan foto struk');
+      };
+
+      img.src = url;
+    };
+
+    // ===== Event =====
+    btnAdd.addEventListener('click', doPay);
+    btnReset.addEventListener('click', () => {
+      cart.clear();
+      inputCash.value = 0;
+      inputDiscount.value = 0;
+      renderCart();
+      toast('Keranjang direset');
+    });
+
+    btnClearPay.addEventListener('click', () => {
+      inputCash.value = 0;
+      inputDiscount.value = 0;
+      renderCart();
+      toast('Pembayaran dibersihkan');
+    });
+
+    btnPrint.addEventListener('click', doPrintReceipt);
+
+    inputDiscount.addEventListener('input', () => recalcPayment());
+    inputCash.addEventListener('input', () => recalcPayment());
+
+    // ===== Init =====
+    renderProducts();
+    renderCart();
+    changeEl.style.color = '#2dd4bf';
+  </script>
+</body>
+</html>
+
